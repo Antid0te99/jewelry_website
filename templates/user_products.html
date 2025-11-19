@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome, {{ session['username'] }} - Jewelry Shop</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .navbar-brand { font-weight: 600; font-size: 1.4rem; }
+        .card { min-width: 250px; min-height: 380px; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .card-img-top { height: 220px; object-fit: cover; }
+        .card-text { max-height: 60px; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Slider Styles */
+        .slider-wrapper { position: relative; overflow: hidden; margin-bottom: 2rem; }
+        .slider-container { display: flex; gap: 1rem; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 1rem; cursor: grab; }
+        .slider-container::-webkit-scrollbar { display: none; }
+
+        .slider-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background-color: #000000cc; color: white; border: none;
+            font-size: 2rem; padding: 0.4rem 0.8rem; border-radius: 5px;
+            cursor: pointer; opacity: 0.5; transition: opacity 0.3s; z-index: 10;
+        }
+        .slider-arrow:hover { opacity: 0.8; }
+        .slider-prev { left: 0; }
+        .slider-next { right: 0; }
+    </style>
+</head>
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('user_home') }}">Jewelry Store</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('user_home') }}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('cart') }}">Cart</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">{{ session['username'] }}</a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('profile') }}">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="confirmLogout(event)">Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="container my-4">
+    <h1 class="text-center mb-5">Our Jewelry Collection</h1>
+    <p class="lead text-center">Discover our exclusive collection of handcrafted jewelry. Each piece is unique and elegant.</p>
+
+    {% macro render_slider(products) %}
+    <div class="slider-wrapper">
+        <button class="slider-arrow slider-prev">&#10094;</button>
+        <div class="slider-container">
+            {% for product in products %}
+            <div class="card h-100 shadow-sm">
+                <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text">{{ product.description }}</p>
+                    <p class="mb-1 text-success"><strong>Price:</strong> {{ product.price }}</p>
+                    <p class="mb-2 text-muted"><strong>Stock:</strong> {{ product.stock }}</p>
+                    <p class="mb-2 text-muted"><strong>Designer:</strong> {{ product.designer }}</p>
+                    <button class="btn btn-success btn-sm addToCart" data-id="{{ product.id }}" data-stock="{{ product.stock }}">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <button class="slider-arrow slider-next">&#10095;</button>
+    </div>
+    {% endmacro %}
+
+    <h2 class="text-center my-4">Rings</h2>
+    {{ render_slider(rings) }}
+
+    <h2 class="text-center my-4">Necklaces</h2>
+    {{ render_slider(necklaces) }}
+
+    <h2 class="text-center my-4">Earrings</h2>
+    {{ render_slider(earrings) }}
+
+    <h2 class="text-center my-4">Bracelets</h2>
+    {{ render_slider(bracelets) }}
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+        <p>&copy; {{ current_year or 2025 }} Our Jewelry Shop. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.querySelectorAll(".addToCart").forEach(btn => {
+    btn.addEventListener("click", function () {
+        const id = this.dataset.id;
+        const stock = parseInt(this.dataset.stock);
+
+        let qty = prompt("Enter quantity to order:", "1");
+        if (!qty || isNaN(qty) || qty <= 0) { alert("Invalid quantity"); return; }
+        qty = parseInt(qty);
+        if (qty > stock) { alert(`Low stock! Only ${stock} item(s) available.`); return; }
+
+        fetch(`/add_to_cart/${id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ quantity: qty })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert("Product added to cart successfully!");
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(err => alert("Error adding to cart"));
+    });
+});
+
+// Slider functionality
+document.querySelectorAll(".slider-wrapper").forEach(wrapper => {
+    const container = wrapper.querySelector(".slider-container");
+    const prev = wrapper.querySelector(".slider-prev");
+    const next = wrapper.querySelector(".slider-next");
+
+    prev.addEventListener("click", () => container.scrollBy({ left: -300, behavior: 'smooth' }));
+    next.addEventListener("click", () => container.scrollBy({ left: 300, behavior: 'smooth' }));
+
+    let isDown = false, startX, scrollLeft;
+    container.addEventListener("mousedown", e => {
+        isDown = true;
+        startX = e.pageX - container.offsetLeft;
+        scrollLeft = container.scrollLeft;
+        container.style.cursor = 'grabbing';
+    });
+    container.addEventListener("mouseleave", () => { isDown = false; container.style.cursor = 'grab'; });
+    container.addEventListener("mouseup", () => { isDown = false; container.style.cursor = 'grab'; });
+    container.addEventListener("mousemove", e => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - container.offsetLeft;
+        const walk = (x - startX) * 2;
+        container.scrollLeft = scrollLeft - walk;
+    });
+});
+
+// Logout
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to logout?")) {
+        window.location.href = "{{ url_for('user_logout') }}";
+    }
+}
+</script>
+
+</body>
+</html>

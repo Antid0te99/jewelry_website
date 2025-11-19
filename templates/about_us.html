@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Jewelry Shop - Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href='index'>Our Jewelry Shop</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href='login'>Login</a></li>
+                
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ABOUT US CONTENT -->
+<section class="about-section bg-white text-dark">
+    <div class="container">
+        <h1 class="text-center mb-4">About Our Jewelry Shop</h1>
+        <p class="lead text-center mb-5">Crafting timeless jewelry pieces that celebrate beauty, elegance, and individuality.</p>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h3>Our Story</h3>
+                <p>Founded with a passion for art and craftsmanship, our shop creates unique handmade jewelry that tells a story. Each piece is meticulously crafted with care, blending tradition and modern design.</p>
+            </div>
+            <div class="col-md-6">
+                <h3>Our Mission</h3>
+                <p>To provide high-quality, elegant jewelry that reflects the personality and style of each customer. We aim to make every moment special with pieces that are as unique as you are.</p>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12 text-center">
+                <h3>Why Choose Us?</h3>
+                <p>Expert craftsmanship, premium materials, personalized service, and a commitment to delivering jewelry that inspires and delights.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+        <p>&copy; {{ current_year or 2025 }} Our Jewelry Shop. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to logout?")) {
+        window.location.href = "{{ url_for('user_logout') }}";
+    }
+}
+</script>
+
+</body>
+</html>

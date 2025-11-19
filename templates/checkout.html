@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Checkout - My Jewelry{% endblock %}
+
+{% block content %}
+<h3>Checkout</h3>
+{% if success %}
+<div class="alert alert-success">
+    Payment successful! Thank you for your order.
+</div>
+<a href="{{ url_for('main.index') }}" class="btn btn-primary">Back to Home</a>
+{% else %}
+<form method="POST" class="row g-3">
+    <div class="col-md-6">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" name="name" class="form-control" id="name" required>
+    </div>
+    <div class="col-md-6">
+        <label for="phone" class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-control" id="phone" required>
+    </div>
+    <div class="col-12">
+        <label for="method" class="form-label">Payment Method</label>
+        <select name="method" id="method" class="form-select">
+            <option value="cod">Cash on Delivery</option>
+            <option value="khalti">Khalti</option>
+            <option value="esewa">eSewa</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-success btn-lg mt-2">Pay Now</button>
+    </div>
+</form>
+{% endif %}
+{% endblock %}
